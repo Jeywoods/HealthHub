@@ -76,34 +76,14 @@ class EntryEditorViewModel(
         refreshErrors()
     }
 
-    private fun filterValue(input: String): String {
-        if (type == EntryType.STEPS) {
-            return input.filter { it.isDigit() }.trimStart('0').take(6)
-        }
-        val result = StringBuilder()
-        var separator: Char? = null
-        var fraction = 0
-        for (c in input) {
-            if (c.isDigit()) {
-                if (separator == null) {
-                    if (result.length < 4) result.append(c)
-                } else if (fraction < 3) {
-                    result.append(c)
-                    fraction++
-                }
-            } else if ((c == ',' || c == '.') && separator == null) {
-                separator = c
-                result.append(c)
-            }
-        }
-        return result.toString()
-    }
+    private fun filterValue(input: String): String =
+        input.filter { it in '0'..'9' }.trimStart('0').take(if (type == EntryType.STEPS) 6 else 3)
 
     private fun filterTime(input: String): String =
-        input.filter { it.isDigit() }.take(4)
+        input.filter { it in '0'..'9' }.take(4)
 
     private fun filterMinutes(input: String): String =
-        input.filter { it.isDigit() }.trimStart('0').take(4)
+        input.filter { it in '0'..'9' }.trimStart('0').take(4)
 
     private fun parsedTime(): LocalTime? =
         if (time.length == 4) runCatching {

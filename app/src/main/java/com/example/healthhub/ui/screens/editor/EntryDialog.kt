@@ -85,9 +85,7 @@ fun EntryDialog(editor: Editor, container: AppContainer, onClose: () -> Unit) {
                     singleLine = true,
                     isError = valueError != null,
                     supportingText = if (valueError != null) { { Text(valueError) } } else null,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = if (type == EntryType.STEPS) KeyboardType.Number else KeyboardType.Decimal
-                    ),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
                 OutlinedTextField(
                     model.time, model::changeTime, enabled = editable,
