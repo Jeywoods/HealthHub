@@ -1,0 +1,61 @@
+package com.example.healthhub.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+val TealPrimaryLight = Color(0xFF006A60)
+val OnTealPrimaryLight = Color(0xFFFFFFFF)
+val TealContainerLight = Color(0xFF9FF2E4)
+val OnTealContainerLight = Color(0xFF00201C)
+
+val TealPrimaryDark = Color(0xFF82D5C7)
+val OnTealPrimaryDark = Color(0xFF003730)
+val TealContainerDark = Color(0xFF005048)
+val OnTealContainerDark = Color(0xFF9FF2E4)
+
+val NeutralSecondaryLight = Color(0xFF4A635F)
+val OnNeutralSecondaryLight = Color(0xFFFFFFFF)
+val NeutralSecondaryContainerLight = Color(0xFFCCE8E2)
+val OnNeutralSecondaryContainerLight = Color(0xFF06201D)
+
+val NeutralSecondaryDark = Color(0xFFB0CCC6)
+val OnNeutralSecondaryDark = Color(0xFF1C3531)
+val NeutralSecondaryContainerDark = Color(0xFF334B48)
+val OnNeutralSecondaryContainerDark = Color(0xFFCCE8E2)
+
+val BackgroundLight = Color(0xFFF5FBF8)
+val OnBackgroundLight = Color(0xFF171D1B)
+val SurfaceVariantLight = Color(0xFFDAE5E1)
+val OnSurfaceVariantLight = Color(0xFF3F4946)
+val OutlineLight = Color(0xFF6F7976)
+val OutlineVariantLight = Color(0xFFBEC9C5)
+val SurfaceLowestLight = Color(0xFFFFFFFF)
+val SurfaceLowLight = Color(0xFFEFF5F2)
+val SurfaceLight = Color(0xFFE9EFEC)
+val SurfaceHighLight = Color(0xFFE4EAE7)
+val SurfaceHighestLight = Color(0xFFDEE4E1)
+val InverseSurfaceLight = Color(0xFF2C3230)
+val InverseOnSurfaceLight = Color(0xFFEDF2EF)
+
+val BackgroundDark = Color(0xFF0F1513)
+val OnBackgroundDark = Color(0xFFDEE4E1)
+val SurfaceVariantDark = Color(0xFF3F4946)
+val OnSurfaceVariantDark = Color(0xFFBEC9C5)
+val OutlineDark = Color(0xFF889390)
+val OutlineVariantDark = Color(0xFF3F4946)
+val SurfaceLowestDark = Color(0xFF0A100E)
+val SurfaceLowDark = Color(0xFF171D1B)
+val SurfaceDark = Color(0xFF1B211F)
+val SurfaceHighDark = Color(0xFF252B29)
+val SurfaceHighestDark = Color(0xFF303634)
+val InverseSurfaceDark = Color(0xFFDEE4E1)
+val InverseOnSurfaceDark = Color(0xFF2C3230)
+
+val ErrorLight = Color(0xFFBA1A1A)
+val OnErrorLight = Color(0xFFFFFFFF)
+val ErrorContainerLight = Color(0xFFFFDAD6)
+val OnErrorContainerLight = Color(0xFF410002)
+
+val ErrorDark = Color(0xFFFFB4AB)
+val OnErrorDark = Color(0xFF690005)
+val ErrorContainerDark = Color(0xFF93000A)
+val OnErrorContainerDark = Color(0xFFFFDAD6)
