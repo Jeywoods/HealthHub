@@ -8,7 +8,7 @@ enum class EntryType(
     val range: ClosedFloatingPointRange<Double>,
     val whole: Boolean
 ) {
-    STEPS("Шаги", "шагов", 1.0..1_000_000.0, true),
+    STEPS("Шаги", "шагов", 1.0..200_000.0, true),
     WEIGHT("Вес", "кг", 1.0..1000.0, false)
 }
 

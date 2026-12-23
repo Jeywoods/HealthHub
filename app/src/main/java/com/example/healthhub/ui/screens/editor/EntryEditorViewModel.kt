@@ -30,30 +30,132 @@ class EntryEditorViewModel(
         ?: Instant.now().minus(if (type == EntryType.STEPS) 30 else 0, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.MINUTES)
     private val local = initialStart.atZone(zone)
     private val initialDay = local.toLocalDate().toString()
-    private val initialTime = "%02d:%02d".format(local.hour, local.minute)
+    private val initialTime = "%02d%02d".format(local.hour, local.minute)
     private val initialMinutes = entry?.data?.let { Duration.between(it.start, it.end).toMinutes().toString() } ?: "30"
 
     var value by mutableStateOf(entry?.let { format(it.data.value) } ?: "")
+        private set
     var day by mutableStateOf(initialDay)
+        private set
     var time by mutableStateOf(initialTime)
+        private set
     var minutes by mutableStateOf(initialMinutes)
+        private set
     var confirmDelete by mutableStateOf(false)
-    var inputError by mutableStateOf<String?>(null)
+    var valueError by mutableStateOf<String?>(null)
+        private set
+    var dateError by mutableStateOf<String?>(null)
+        private set
+    var timeError by mutableStateOf<String?>(null)
+        private set
+    var minutesError by mutableStateOf<String?>(null)
+        private set
     var error by mutableStateOf<String?>(null)
     var busy by mutableStateOf(false)
         private set
     var done by mutableStateOf(false)
         private set
 
-    fun submit() {
-        val number = value.replace(',', '.').toDoubleOrNull()
-        val clock = runCatching { LocalTime.parse(time) }.getOrNull()
-        val length = if (type == EntryType.STEPS) minutes.toLongOrNull() else 0L
-        if (number == null || clock == null || length == null || length !in 0..1440) {
-            inputError = "Проверьте значение, время (ЧЧ:ММ) и длительность (до 1440 мин)"
-            return
+    fun changeValue(input: String) {
+        value = filterValue(input)
+        refreshErrors()
+    }
+
+    fun changeDay(input: LocalDate) {
+        day = input.toString()
+        refreshErrors()
+    }
+
+    fun changeTime(input: String) {
+        time = filterTime(input)
+        refreshErrors()
+    }
+
+    fun changeMinutes(input: String) {
+        minutes = filterMinutes(input)
+        refreshErrors()
+    }
+
+    private fun filterValue(input: String): String {
+        if (type == EntryType.STEPS) {
+            return input.filter { it.isDigit() }.trimStart('0').take(6)
         }
-        inputError = null
+        val result = StringBuilder()
+        var separator: Char? = null
+        var fraction = 0
+        for (c in input) {
+            if (c.isDigit()) {
+                if (separator == null) {
+                    if (result.length < 4) result.append(c)
+                } else if (fraction < 3) {
+                    result.append(c)
+                    fraction++
+                }
+            } else if ((c == ',' || c == '.') && separator == null) {
+                separator = c
+                result.append(c)
+            }
+        }
+        return result.toString()
+    }
+
+    private fun filterTime(input: String): String =
+        input.filter { it.isDigit() }.take(4)
+
+    private fun filterMinutes(input: String): String =
+        input.filter { it.isDigit() }.trimStart('0').take(4)
+
+    private fun parsedTime(): LocalTime? =
+        if (time.length == 4) runCatching {
+            LocalTime.of(time.take(2).toInt(), time.drop(2).toInt())
+        }.getOrNull() else null
+
+    private fun validateValue(required: Boolean): String? {
+        if (value.isEmpty()) return if (required) "Введите значение" else null
+        val number = value.replace(',', '.').toDoubleOrNull() ?: return "Введите число"
+        if (number !in type.range) {
+            return "Значение вне диапазона ${type.range.start.toInt()}–${type.range.endInclusive.toInt()}"
+        }
+        if (type.whole && number % 1 != 0.0) return "Нужно целое число"
+        return null
+    }
+
+    private fun refreshErrors(required: Boolean = false) {
+        valueError = validateValue(required)
+        val clock = parsedTime()
+        timeError = when {
+            time.isEmpty() -> if (required) "Введите время" else null
+            clock == null -> "Время в формате ЧЧ:ММ"
+            else -> null
+        }
+        val length = minutes.toIntOrNull()
+        minutesError = if (type != EntryType.STEPS) null else when {
+            minutes.isEmpty() -> if (required) "Введите длительность" else null
+            length == null || length !in 1..1440 -> "Длительность от 1 до 1440 мин"
+            else -> null
+        }
+        dateError = null
+        val date = LocalDate.parse(day)
+        if (date > LocalDate.now(zone)) {
+            dateError = "Дата не может быть в будущем"
+        } else if (clock != null) {
+            val start = date.atTime(clock).atZone(zone).toInstant()
+            val now = Instant.now()
+            when {
+                start > now -> timeError = "Время не может быть в будущем"
+                type == EntryType.STEPS && length != null && length in 1..1440 &&
+                    start.plus(length.toLong(), ChronoUnit.MINUTES) > now ->
+                    minutesError = "Запись не может заканчиваться в будущем"
+            }
+        }
+    }
+
+    fun submit() {
+        refreshErrors(required = true)
+        if (valueError != null || dateError != null || timeError != null || minutesError != null) return
+        val number = value.replace(',', '.').toDouble()
+        val clock = parsedTime() ?: return
+        val length = if (type == EntryType.STEPS) minutes.toLong() else 0L
         val old = entry?.data
         val start = if (old != null && day == initialDay && time == initialTime) old.start
             else LocalDate.parse(day).atTime(clock).atZone(zone).toInstant()

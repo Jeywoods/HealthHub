@@ -3,6 +3,7 @@ package com.example.healthhub.ui.components
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 private val dateTime = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
 private val time = DateTimeFormatter.ofPattern("HH:mm")
@@ -20,4 +21,6 @@ fun formatRange(start: Instant, end: Instant): String {
     }
 }
 
-fun format(v: Double): String = if (v % 1 == 0.0) v.toLong().toString() else "%.1f".format(v)
+fun format(v: Double): String =
+    if (v % 1 == 0.0) v.toLong().toString()
+    else "%.3f".format(Locale.ROOT, v).trimEnd('0').trimEnd('.')
