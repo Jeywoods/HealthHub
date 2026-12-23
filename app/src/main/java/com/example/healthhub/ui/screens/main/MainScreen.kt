@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,7 +35,11 @@ import com.example.healthhub.di.AppContainer
 import com.example.healthhub.domain.EntryType
 import com.example.healthhub.ui.components.DateRangeButton
 import com.example.healthhub.ui.components.EntryCard
+import com.example.healthhub.ui.components.format
 import com.example.healthhub.ui.screens.editor.EntryDialog
+import java.time.format.DateTimeFormatter
+
+private val dayFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -125,8 +130,33 @@ fun MainScreen(vm: MainViewModel, container: AppContainer) {
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(bottom = 8.dp),
                 ) {
-                    items(vm.entries, key = { it.id }) { entry ->
-                        EntryCard(entry, vm.type) { vm.open(entry) }
+                    if (vm.type == EntryType.STEPS) {
+                        vm.stepDays.forEach { (day, dayEntries) ->
+                            item(key = "day-$day") {
+                                Row(
+                                    Modifier.fillMaxWidth().padding(top = 4.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        day.format(dayFormat),
+                                        style = MaterialTheme.typography.titleSmall,
+                                    )
+                                    Text(
+                                        "${format(dayEntries.sumOf { it.data.value })} ${EntryType.STEPS.unit}",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            items(dayEntries, key = { it.id }) { entry ->
+                                EntryCard(entry, vm.type) { vm.open(entry) }
+                            }
+                        }
+                    } else {
+                        items(vm.entries, key = { it.id }) { entry ->
+                            EntryCard(entry, vm.type) { vm.open(entry) }
+                        }
                     }
                 }
             }

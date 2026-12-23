@@ -24,6 +24,13 @@ class MainViewModel(private val app: AppContainer) : ViewModel() {
     var error by mutableStateOf<String?>(null); private set
     var granted by mutableStateOf(false); private set
     var editor by mutableStateOf<Editor?>(null); private set
+    val stepDays: List<Pair<LocalDate, List<HealthEntry>>>
+        get() = if (type != EntryType.STEPS) emptyList() else {
+            val zone = ZoneId.systemDefault()
+            entries.groupBy { it.data.start.atZone(zone).toLocalDate() }
+                .toSortedMap(compareByDescending { it })
+                .map { it.key to it.value }
+        }
     val available get() = app.isAvailable()
     val permissions get() = app.permissions
     private var loadJob: Job? = null
